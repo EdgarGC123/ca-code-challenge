@@ -1,0 +1,17 @@
+// Mixins (DEC-060). Emit CSS only when included. Only mixins with a current use are kept.
+@use "sass:map";
+@use "tokens" as *;
+
+// Max-width breakpoint: @include respond-to("mobile") { ... }
+// Keys come from $breakpoints in _tokens.scss, so a new breakpoint is one map entry.
+@mixin respond-to($bp) {
+  $width: map.get($breakpoints, $bp);
+
+  @if $width == null {
+    @error "Unknown breakpoint `#{$bp}`. Known: #{map.keys($breakpoints)}.";
+  }
+
+  @media (max-width: $width) {
+    @content;
+  }
+}

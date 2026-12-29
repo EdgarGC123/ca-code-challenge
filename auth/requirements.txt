@@ -1,0 +1,7 @@
+Django==5.2.20
+psycopg[binary]==3.3.10
+mysqlclient==2.3.2
+PyJWT[crypto]==2.15.1
+ca-shared==1.1.0
+pytest==9.2.0
+pytest-django==4.14.0

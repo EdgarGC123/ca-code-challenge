@@ -1,0 +1,9 @@
+# Keep Docker build contexts small and free of secrets (DEC-007, DEC-061, DEC-062).
+.git
+wp-content
+db/dump.sql
+node_modules
+frontend/dist
+keys
+**/__pycache__
+.env

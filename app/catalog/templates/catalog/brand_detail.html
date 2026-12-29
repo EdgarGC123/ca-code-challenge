@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load catalog_tags %}
+
+{% block title %}{% firstof brand.seo_title brand.name %}{% endblock %}
+{% block meta_description %}{{ meta_description }}{% endblock %}
+
+{% block content %}
+<section class="brand-hero">
+  <div class="container">
+    {% if brand.industry %}
+      <div><span class="badge">{{ brand.industry.name }}</span></div>
+    {% endif %}
+    <h1>{{ brand.name }}</h1>
+    <div><span class="stars" aria-label="Rating: {% if rating is not None %}{{ rating }}{% else %}none{% endif %} out of 5">{% for star in "12345" %}<span class="{% if forloop.counter <= full_stars %}star-full{% else %}star-empty{% endif %}">{% if forloop.counter <= full_stars %}&#9733;{% else %}&#9734;{% endif %}</span>{% endfor %}<span class="rating-value">{% if rating is not None %}{{ rating }}{% else %}-{% endif %}</span></span> <span class="meta" style="margin-left:8px;">({{ review_count }} review{{ review_count|pluralize }})</span></div>
+    <div class="brand-meta">
+      {% if brand.headquarters %}<div><strong>HQ:</strong> {{ brand.headquarters }}</div>{% endif %}
+      {% if brand.founded_year %}<div><strong>Founded:</strong> {{ brand.founded_year }}</div>{% endif %}
+      {% if website_url %}<div><strong>Website:</strong> <a href="{{ website_url }}" rel="nofollow noopener" target="_blank">{{ website_host|default:website_url }}</a></div>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="brand-body">
+  <div class="container">
+    <div class="content">
+      {{ brand.description|clean_html }}
+    </div>
+  </div>
+</section>
+
+<section class="reviews-section">
+  <div class="container">
+    <h2>Customer Reviews</h2>
+    {% if not reviews %}
+      <p class="meta">No reviews yet.</p>
+    {% else %}
+      {% for review in reviews %}
+      <article class="review-item">
+        <div class="review-head">
+          <h3><a href="/review/{{ review.slug }}/">{{ review.title }}</a></h3>
+          <div><span class="stars" aria-label="Rating: {{ review.rating }} out of 5">{% for star in "12345" %}<span class="{% if forloop.counter <= review.rating %}star-full{% else %}star-empty{% endif %}">{% if forloop.counter <= review.rating %}&#9733;{% else %}&#9734;{% endif %}</span>{% endfor %}</span></div>
+        </div>
+        <div class="review-byline">
+          {{ review.reviewer.display_name }}{% if review.reviewer_location %}, {{ review.reviewer_location }}{% endif %}
+          &middot; {{ review.published_at|date:"M j, Y" }}
+        </div>
+        <div class="review-body">
+          {{ review.body|clean_html }}
+        </div>
+      </article>
+      {% endfor %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

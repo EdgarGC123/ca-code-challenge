@@ -1,0 +1,23 @@
+// Review single page (DEC-060). Mirrors the theme's "Review single" rules: review-hero,
+// with the theme's class names. The theme has no responsive rule in this block.
+@use "../abstracts" as *;
+
+.review-hero {
+  background: $color-white;
+  border-bottom: 1px solid var(--color-border);
+  padding: $space-16 0 $space-12;
+
+  .brand-link {
+    font-size: $text-sm;
+    color: var(--color-primary);
+    font-weight: $font-weight-semibold;
+    text-transform: uppercase;
+    letter-spacing: $tracking-caps;
+  }
+
+  h1 {
+    font-size: $text-5xl;
+    margin: $space-4 0 $space-6;
+    letter-spacing: $tracking-snug;
+  }
+}

@@ -7,11 +7,36 @@ services:
       MYSQL_DATABASE: ${WORDPRESS_DB_NAME:-wp}
       MYSQL_USER: ${WORDPRESS_DB_USER:-wp}
       MYSQL_PASSWORD: ${WORDPRESS_DB_PASSWORD:-wp}
+      LEGACY_DB_USER: ${LEGACY_DB_USER:-wp_readonly}
+      LEGACY_DB_PASSWORD: ${LEGACY_DB_PASSWORD:?set LEGACY_DB_PASSWORD in .env}
     volumes:
       - db_data:/var/lib/mysql
       - ./db/dump.sql:/docker-entrypoint-initdb.d/01-dump.sql:ro
+      - ./db/init/02-readonly-user.sh:/docker-entrypoint-initdb.d/02-readonly-user.sh:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      APP_DB_NAME: ${APP_DB_NAME:-app}
+      APP_DB_USER: ${APP_DB_USER:-app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+      AUTH_DB_NAME: ${AUTH_DB_NAME:-auth}
+      AUTH_DB_USER: ${AUTH_DB_USER:-auth}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?set AUTH_DB_PASSWORD in .env}
+    volumes:
+      # PG 18+ keeps data under /var/lib/postgresql/18/docker, so mount the parent (VERSIONS.md caveat 4).
+      - pg_data:/var/lib/postgresql
+      - ./db/postgres-init/01-app-db.sh:/docker-entrypoint-initdb.d/01-app-db.sh:ro
+      - ./db/postgres-init/02-auth-db.sh:/docker-entrypoint-initdb.d/02-auth-db.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -23,7 +48,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     environment:
       WORDPRESS_DB_HOST: db:3306
       WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME:-wp}
@@ -80,13 +105,95 @@ services:
         condition: service_healthy
     restart: unless-stopped
     ports:
-      - "8081:80"
+      - "127.0.0.1:8081:80"
     environment:
       PMA_HOST: db
       PMA_USER: ${WORDPRESS_DB_USER:-wp}
       PMA_PASSWORD: ${WORDPRESS_DB_PASSWORD:-wp}
       UPLOAD_LIMIT: 256M
 
+  app:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    restart: unless-stopped
+    # Least privilege (CRITIQUE #1): only the names app/config/settings.py reads. No POSTGRES_PASSWORD,
+    # AUTH_DB_*, AUTH_SECRET_KEY, dev passwords or JWT private key.
+    environment:
+      # Django secrets and dev defaults (DEC-070). Secret has no default and fails loudly.
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in .env}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,app}
+      # Django's own Postgres login (DEC-069). Password has no default.
+      APP_DB_NAME: ${APP_DB_NAME:-app}
+      APP_DB_USER: ${APP_DB_USER:-app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+      # Read-only WordPress source (DEC-001, DEC-002). Password has no default.
+      LEGACY_DB_USER: ${LEGACY_DB_USER:-wp_readonly}
+      LEGACY_DB_PASSWORD: ${LEGACY_DB_PASSWORD:?set LEGACY_DB_PASSWORD in .env}
+      # Shared secret for the token check on PATCH (DEC-063, DEC-064). Same value auth reads.
+      AUTH_SERVICE_SECRET: ${AUTH_SERVICE_SECRET:?set AUTH_SERVICE_SECRET in .env}
+      AUTH_VERIFY_URL: ${AUTH_VERIFY_URL:-http://auth:8001/internal/verify-token/}
+      # Public key path only (DEC-062). The private key path is not passed to app.
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:-/keys/jwt_public.pem}
+    depends_on:
+      db:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./app:/app
+      # Public key only (DEC-062). The app verifies JWTs and never holds the private key.
+      # A single-file mount is bound to one file. After 'make keys' rotates the key, recreate app
+      # (docker compose up -d --force-recreate app auth; see README, Keys). Do not mount keys/ here.
+      - ./keys/jwt_public.pem:/keys/jwt_public.pem:ro
+    # runserver is the local-stack choice (DEC-071). Not a production server.
+    command: python manage.py runserver 0.0.0.0:8000
+
+  auth:
+    build:
+      context: .
+      dockerfile: auth/Dockerfile
+    restart: unless-stopped
+    # Least privilege (CRITIQUE #1): only what auth/config/settings.py and its commands read.
+    # No POSTGRES_PASSWORD, APP_DB_PASSWORD or DJANGO_SECRET_KEY. LEGACY_DB_* is the SELECT-only importer account (DEC-002, DEC-129).
+    environment:
+      # Auth Django secrets and dev defaults (DEC-003, DEC-070 pattern). Secret has no default and fails loudly.
+      AUTH_SECRET_KEY: ${AUTH_SECRET_KEY:?set AUTH_SECRET_KEY in .env}
+      AUTH_DEBUG: ${AUTH_DEBUG:-1}
+      AUTH_ALLOWED_HOSTS: ${AUTH_ALLOWED_HOSTS:-localhost,127.0.0.1,auth}
+      # Auth's own Postgres login (DEC-027, DEC-033). Password has no default.
+      AUTH_DB_NAME: ${AUTH_DB_NAME:-auth}
+      AUTH_DB_USER: ${AUTH_DB_USER:-auth}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?set AUTH_DB_PASSWORD in .env}
+      # Read-only WordPress importer account, SELECT only (DEC-001, DEC-002, DEC-068). Password has no default.
+      LEGACY_DB_USER: ${LEGACY_DB_USER:-wp_readonly}
+      LEGACY_DB_PASSWORD: ${LEGACY_DB_PASSWORD:?set LEGACY_DB_PASSWORD in .env}
+      # Shared secret the token check compares against (DEC-063, DEC-064). Same value app reads.
+      AUTH_SERVICE_SECRET: ${AUTH_SERVICE_SECRET:?set AUTH_SERVICE_SECRET in .env}
+      # JWT keypair paths (DEC-062). auth signs with the private key; keys/ is mounted at /keys.
+      JWT_PRIVATE_KEY_PATH: ${JWT_PRIVATE_KEY_PATH:-/keys/jwt_private.pem}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:-/keys/jwt_public.pem}
+      # Read by seed_dev_passwords (DEC-043). The command refuses to run unless AUTH_DEBUG is on.
+      DEV_EDITOR_PASSWORD: ${DEV_EDITOR_PASSWORD:-}
+      DEV_READER_PASSWORD: ${DEV_READER_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - ./auth:/app
+      # Signs JWTs with the private key (DEC-062). Read-only here; 'make keys' writes it through a separate mount.
+      - ./keys:/keys:ro
+    # runserver is the local-stack choice, as for app (DEC-071). Not a production server.
+    command: python manage.py runserver 0.0.0.0:8001
+
 volumes:
   db_data:
+  pg_data:
   wp_files:

@@ -1,0 +1,22 @@
+// Pagination (DEC-060). Mirrors the theme's Pagination rules with the theme's class names.
+@use "../abstracts" as *;
+
+.pagination {
+  display: flex;
+  gap: $space-4;
+  margin: $space-12 0 0;
+
+  .page-numbers {
+    padding: $space-3 $space-6;
+    border: 1px solid var(--color-border);
+    border-radius: $radius-sm;
+    background: $color-white;
+    color: var(--color-text);
+
+    &.current {
+      background: var(--color-primary);
+      color: $color-white;
+      border-color: var(--color-primary);
+    }
+  }
+}

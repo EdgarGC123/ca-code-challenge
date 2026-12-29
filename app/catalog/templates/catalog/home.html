@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Brand Reviews Challenge{% endblock %}
+{% block meta_description %}Independent customer feedback on insurance, telecom, finance, home services, and retail companies.{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1>Honest reviews of consumer brands</h1>
+    <p>Independent customer feedback on insurance, telecom, finance, home services, and retail companies.</p>
+  </div>
+</section>
+
+{% comment %}Featured Brands (DEC-044, DEC-054): Django renders the heading and an empty mount point. The
+   <BrandList /> island fills the mount point; without JS the heading stays and the page still renders.{% endcomment %}
+<section class="section" aria-labelledby="featured-brands-heading">
+  <div class="container">
+    <div class="section-header">
+      <h2 id="featured-brands-heading">Featured Brands</h2>
+    </div>
+    <div id="brand-list"></div>
+  </div>
+</section>
+
+<section class="section" style="background:#ffffff;border-top:1px solid var(--color-border);border-bottom:1px solid var(--color-border);">
+  <div class="container">
+    <div class="section-header">
+      <h2>Recent Reviews</h2>
+    </div>
+    <div class="grid">
+      {% for review in recent_reviews %}
+      <article class="card">
+        <div class="meta"><a href="/brand/{{ review.brand.slug }}/">{{ review.brand.name }}</a></div>
+        <h3><a href="/review/{{ review.slug }}/">{{ review.title }}</a></h3>
+        <div>
+          <span class="stars" aria-label="Rating: {{ review.rating }} out of 5">{% for star in "12345" %}<span class="{% if forloop.counter <= review.rating %}star-full{% else %}star-empty{% endif %}">{% if forloop.counter <= review.rating %}&#9733;{% else %}&#9734;{% endif %}</span>{% endfor %}<span class="rating-value">{{ review.rating }}.0</span></span>
+        </div>
+        <p class="excerpt">{{ review.body|striptags|truncatewords:24 }}</p>
+        <p class="meta">&mdash; {{ review.reviewer.display_name }}{% if review.reviewer_location %}, {{ review.reviewer_location }}{% endif %}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{% static 'dist/brand-list.js' %}"></script>
+{% endblock %}

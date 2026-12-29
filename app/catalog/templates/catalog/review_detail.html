@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load catalog_tags %}
+
+{% block title %}{{ review.title }}{% endblock %}
+{% block meta_description %}{{ meta_description }}{% endblock %}
+
+{% block content %}
+<section class="review-hero">
+  <div class="container">
+    <div class="brand-link"><a href="{% url 'catalog:brand_detail' review.brand.slug %}">&larr; {{ review.brand.name }}</a></div>
+    <h1>{{ review.title }}</h1>
+    <div><span class="stars" aria-label="Rating: {{ review.rating }} out of 5">{% for star in "12345" %}<span class="{% if forloop.counter <= review.rating %}star-full{% else %}star-empty{% endif %}">{% if forloop.counter <= review.rating %}&#9733;{% else %}&#9734;{% endif %}</span>{% endfor %}<span class="rating-value">{{ review.rating }}.0</span></span></div>
+    <div class="review-byline" style="margin-top:8px;">
+      {{ review.reviewer.display_name }}{% if review.reviewer_location %}, {{ review.reviewer_location }}{% endif %}
+      &middot; {{ review.published_at|date:"F j, Y" }}
+    </div>
+  </div>
+</section>
+
+<section class="brand-body">
+  <div class="container">
+    <div class="content">
+      {{ review.body|clean_html }}
+    </div>
+  </div>
+</section>
+{% endblock %}

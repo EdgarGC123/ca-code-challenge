@@ -1,0 +1,41 @@
+// Generic page layer (DEC-060): the Sections blocks used by the home page and the bordered
+// Page body used by about and contact. Mirrors the theme's Sections and Page rules.
+@use "../abstracts" as *;
+
+.section {
+  padding: $space-24 0;
+
+  h2 {
+    font-size: $text-4xl;
+    margin: 0 0 $space-12;
+    letter-spacing: $tracking-snug;
+  }
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: $space-12;
+
+  h2 {
+    margin: 0;
+  }
+
+  a {
+    font-size: $text-sm;
+  }
+}
+
+.page-body {
+  background: $color-white;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: $space-16;
+  margin: $space-24 0;
+
+  h1 {
+    margin-top: 0;
+    font-size: $text-5xl;
+  }
+}

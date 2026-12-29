@@ -1,0 +1,51 @@
+// Cards grid and card (DEC-060). Mirrors the theme's "Cards grid" rules with the theme's class names.
+// The grid's 640px rule sits next to the grid rule it changes, via respond-to().
+@use "../abstracts" as *;
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: $space-10;
+
+  @include respond-to("mobile") {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: $space-11;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow $duration-fast, transform $duration-fast;
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+
+  &:hover {
+    box-shadow: var(--shadow);
+    transform: translateY($hover-lift);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: $text-xl;
+    font-weight: $font-weight-semibold;
+
+    a {
+      color: var(--color-text);
+    }
+  }
+
+  .meta {
+    color: var(--color-muted);
+    font-size: $text-xs;
+  }
+
+  .excerpt {
+    color: $color-body-soft;
+    font-size: $text-body-sm;
+    margin: 0;
+  }
+}

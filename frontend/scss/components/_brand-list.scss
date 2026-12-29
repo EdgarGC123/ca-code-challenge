@@ -1,0 +1,351 @@
+// <BrandList /> styles (DEC-059, DEC-060). Plain BEM class names from the React island, tokens only.
+// The responsive rules sit next to the rules they change, via respond-to().
+@use "../abstracts" as *;
+
+// Component-local values with no matching token. They stay here, not in _tokens.scss,
+// because this task's file list is this partial and main.scss (DEC-109 precedent).
+$brand-list-touch-target: 44px; // minimum comfortable hit area for controls (WCAG 2.5.8)
+$brand-list-dim-opacity: 0.5; // refreshing state: old results stay readable but clearly stale
+$brand-list-shimmer-duration: 1.4s; // skeleton sweep speed; disabled under reduced motion
+$brand-list-focus-width: $space-1; // focus ring thickness and offset (2px)
+
+// Visually hidden, but still read by screen readers. Used by the polite live region.
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; // no token: the smallest box a visually hidden element can take
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.brand-list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-16;
+
+  &__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: $space-12;
+  }
+
+  // Filter: a fieldset of native checkboxes. Each label is the hit area.
+  &__filter {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-4 $space-8;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  &__filter-option {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-4;
+    min-height: $brand-list-touch-target;
+    padding: 0 $space-4;
+    font-size: $text-body-sm;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  &__filter-status,
+  &__filter-error {
+    margin: 0;
+    font-size: $text-body-sm;
+    color: var(--color-muted);
+  }
+
+  &__filter-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-8;
+  }
+
+  // Sort: a native select with a visible label.
+  &__sort {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    font-size: $text-body-sm;
+    color: var(--color-text);
+
+    select {
+      min-height: $brand-list-touch-target;
+      max-width: 100%;
+      padding: 0 $space-8;
+      font: inherit;
+      font-size: $text-md;
+      color: var(--color-text);
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+    }
+  }
+
+  // Grid of cards. One column below the mobile breakpoint, so 320px stays usable.
+  &__items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: $space-10;
+    transition: opacity $duration-fast;
+
+    @include respond-to("mobile") {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // Empty, error and pagination blocks.
+  &__empty,
+  &__error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-12;
+    padding: $space-16;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+
+    p {
+      margin: 0;
+      color: var(--color-text);
+    }
+  }
+
+  &__pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: $space-8;
+    font-size: $text-body-sm;
+  }
+
+  &__current-page {
+    color: var(--color-muted);
+  }
+}
+
+// Refreshing: keep the old cards visible but dimmed, so the list does not jump.
+.brand-list--refreshing .brand-list__items {
+  opacity: $brand-list-dim-opacity;
+}
+
+// Buttons and links: one shared style for every control on the island.
+.brand-list {
+  button,
+  select {
+    cursor: pointer;
+  }
+
+  button {
+    min-height: $brand-list-touch-target;
+    min-width: $brand-list-touch-target;
+    padding: 0 $space-16;
+    font: inherit;
+    font-size: $text-md;
+    font-weight: $font-weight-semibold;
+    color: $color-white;
+    background: $color-primary;
+    border: 0;
+    border-radius: var(--radius);
+
+    &:hover:not(:disabled) {
+      background: $color-primary-dark;
+    }
+
+    &:disabled {
+      opacity: $brand-list-dim-opacity;
+      cursor: not-allowed;
+    }
+  }
+
+  // Pagination buttons are secondary, so they use the card look instead of the primary fill.
+  &__pagination button {
+    background: var(--color-card);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+
+    &:hover:not(:disabled) {
+      background: var(--color-bg);
+    }
+  }
+
+  a {
+    color: var(--color-primary);
+    text-underline-offset: $space-1;
+  }
+
+  // Visible focus for every control (keyboard users). Only on :focus-visible, so mouse clicks stay quiet.
+  a:focus-visible,
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible {
+    outline: $brand-list-focus-width solid $color-primary;
+    outline-offset: $brand-list-focus-width;
+  }
+}
+
+// Card. Class names are the BEM names from DEC-059; `.brand-card` is the article and its __ parts.
+.brand-card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  min-width: 0;
+  padding: $space-11;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow $duration-fast;
+
+  &:hover {
+    box-shadow: var(--shadow);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: $text-xl;
+    font-weight: $font-weight-semibold;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  &__link {
+    color: var(--color-text);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__badge {
+    align-self: flex-start;
+    margin: 0;
+    padding: 3px $space-4; // 3px has no spacing token (DEC-109)
+    font-size: $text-2xs;
+    color: $color-primary-dark;
+    background: $color-badge-bg;
+    border: 1px solid $color-badge-border;
+    border-radius: $radius-pill;
+  }
+
+  &__rating {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-4;
+    margin: 0;
+    font-size: $text-sm;
+    color: var(--color-text);
+  }
+
+  &__stars {
+    color: var(--color-star);
+    letter-spacing: $tracking-stars;
+  }
+
+  &__rating-value {
+    font-weight: $font-weight-semibold;
+  }
+
+  &__reviews,
+  &__review-meta,
+  &__no-reviews {
+    margin: 0;
+    font-size: $text-xs;
+    color: var(--color-muted);
+  }
+
+  &__description,
+  &__snippet {
+    margin: 0;
+    font-size: $text-body-sm;
+    line-height: $line-height-base;
+    color: $color-body-soft;
+  }
+
+  &__top-review {
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+    padding-top: $space-8;
+    border-top: 1px solid var(--color-border);
+  }
+
+  &__review-link {
+    color: var(--color-primary);
+  }
+
+  &__reviewer {
+    font-weight: $font-weight-medium;
+  }
+
+  // Skeleton: same footprint as a card, no text. Hidden from assistive tech in the markup.
+  &--skeleton {
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  &__placeholder {
+    display: block;
+    border-radius: $radius-sm;
+    background-color: var(--color-border);
+    background-image: linear-gradient(90deg, $color-border 0%, $color-card 50%, $color-border 100%);
+    background-size: 200% 100%;
+    animation: brand-list-shimmer $brand-list-shimmer-duration linear infinite;
+
+    &--title {
+      width: 70%;
+      height: $space-8;
+    }
+
+    &--line {
+      width: 90%;
+      height: $space-6;
+    }
+
+    &--block {
+      width: 100%;
+      height: $space-24;
+    }
+  }
+}
+
+@keyframes brand-list-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+// Reduced motion: no sweep and no dim transition. The placeholders stay as flat blocks.
+@media (prefers-reduced-motion: reduce) {
+  .brand-card__placeholder {
+    animation: none;
+    background-image: none;
+  }
+
+  .brand-list__items,
+  .brand-card {
+    transition: none;
+  }
+}

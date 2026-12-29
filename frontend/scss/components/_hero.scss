@@ -1,0 +1,31 @@
+// Hero band (DEC-060). Mirrors the theme's Hero rules with the theme's class names.
+// The 640px rules sit next to the base rules they change, via respond-to().
+@use "../abstracts" as *;
+
+.hero {
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-deep 100%);
+  color: $color-white;
+  padding: $space-32 0 $space-28;
+
+  @include respond-to("mobile") {
+    padding: $space-20 0;
+  }
+
+  h1 {
+    font-size: $text-7xl;
+    margin: 0 0 $space-6;
+    letter-spacing: $tracking-tight;
+    font-weight: $font-weight-bold;
+
+    @include respond-to("mobile") {
+      font-size: $text-5xl;
+    }
+  }
+
+  p {
+    font-size: $text-xl;
+    opacity: $opacity-hero-text;
+    margin: 0;
+    max-width: $measure-narrow;
+  }
+}

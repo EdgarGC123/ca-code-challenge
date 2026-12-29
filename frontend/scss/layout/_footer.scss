@@ -1,0 +1,15 @@
+// Site footer (DEC-060). Mirrors the theme's Footer rules.
+// The theme has no responsive footer rule, so none is added here.
+@use "../abstracts" as *;
+
+.site-footer {
+  background: $color-footer-bg;
+  color: $color-footer-text;
+  padding: $space-16 0;
+  margin-top: $space-32;
+  font-size: $text-sm;
+
+  a {
+    color: $color-footer-link;
+  }
+}

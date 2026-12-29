@@ -8,3 +8,14 @@ wp-content/uploads/wp-personal-data-exports/
 
 # Interviewer-only material — never shipped to candidates.
 interviewer/
+
+# Build output, local keys and dependencies (DEC-007, DEC-061, DEC-062).
+node_modules/
+frontend/dist/
+keys/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+libs/ca_shared/build/
+libs/ca_shared/dist/

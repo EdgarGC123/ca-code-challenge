@@ -1,0 +1,9 @@
+// Page container (DEC-060). Mirrors the theme's `.container` rule.
+// max-width stays a var() so it follows the :root custom property (DEC-107).
+@use "../abstracts" as *;
+
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 $space-12;
+}

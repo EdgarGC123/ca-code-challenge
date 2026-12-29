@@ -1,0 +1,25 @@
+// Star rating (DEC-060). Mirrors the theme's "Stars" rules with the theme's class names.
+@use "../abstracts" as *;
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  font-size: $text-md;
+  letter-spacing: $tracking-stars;
+
+  .star-full {
+    color: var(--color-star);
+  }
+
+  .star-empty {
+    color: var(--color-star-empty);
+  }
+
+  .rating-value {
+    margin-left: $space-4;
+    color: var(--color-text);
+    font-weight: $font-weight-semibold;
+    font-size: $text-sm;
+  }
+}

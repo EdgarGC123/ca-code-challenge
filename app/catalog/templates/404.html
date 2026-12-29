@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block meta_description %}The page you asked for could not be found.{% endblock %}
+{% block content %}
+<section class="container">
+  <h1>Page not found</h1>
+  <p>The page you asked for does not exist or may have moved.</p>
+  <p><a href="{% url 'catalog:home' %}">Back to the homepage</a></p>
+</section>
+{% endblock %}

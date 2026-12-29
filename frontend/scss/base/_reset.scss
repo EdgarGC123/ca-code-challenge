@@ -1,0 +1,17 @@
+// Reset (DEC-060). Box sizing, zeroed body spacing and responsive images.
+// Matches the theme's `*`, `html, body` (margin and padding) and `img` rules.
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}

@@ -1,0 +1,15 @@
+// Industry badge (DEC-060). Mirrors the theme's "Industry badge" rule with the theme's class name.
+@use "../abstracts" as *;
+
+.badge {
+  display: inline-block;
+  background: $color-badge-bg;
+  color: var(--color-primary-dark);
+  border: 1px solid $color-badge-border;
+  // 3px vertical padding is the theme's only spacing value not on the $space scale (DEC-109).
+  padding: 3px $space-5;
+  border-radius: $radius-pill;
+  font-size: $text-2xs;
+  font-weight: $font-weight-semibold;
+  letter-spacing: $tracking-wide;
+}

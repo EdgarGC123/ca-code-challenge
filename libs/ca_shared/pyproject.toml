@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ca-shared"
+version = "1.1.0"
+description = "Shared role and identity contract for the ConsumerAffairs app and auth services."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = ["PyJWT[crypto]==2.15.1"]
+
+[project.optional-dependencies]
+drf = ["Django==5.2.20", "djangorestframework==3.18.3"]
+test = ["pytest==9.2.0", "Django==5.2.20", "djangorestframework==3.18.3"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
